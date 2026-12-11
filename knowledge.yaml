@@ -85,6 +85,264 @@ units:
   validated: "2026-03-15"
   triggers: [security, application token, access control, UIB security, trusted application,
     filter]
+
+# Claude Code skills (§4.3a, RFC-0028): 13 topic-specific skills authored for this repo
+# under .claude/skills/, declared as governed `kind: skill` units so an agent discovers
+# them instead of relying on CLAUDE.md alone. Tool names are Claude Code's. content_hash
+# is sha256 of each SKILL.md (computed by hand this round — no signing key available in
+# this session; re-run `kcp sign --update-hashes` and re-sign knowledge.yaml.sig once a
+# holder of the manifest's ed25519 key is available).
+- id: whydah-uib-application-and-organization-store
+  path: .claude/skills/whydah-uib-application-and-organization-store/SKILL.md
+  kind: skill
+  intent: "How are Applications and Organizations stored in UIB, as a surface distinct\
+    \ from user identity? Covers ApplicationDao/ApplicationCredentialRepository/ApplicationService\
+    \ and the thinner OrganizationDao/OrganizationRepository, plus the application Lucene\
+    \ index and application-to-application auth."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [application store, organization store, ApplicationDao, OrganizationDao,
+    application auth, application Lucene index]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.application-store"]
+  content_hash:
+    algorithm: sha256
+    value: "29fd1f5aa8063c8385758424cb9f0f7188e2899878ceeaabb2602a89b752f730"
+
+- id: whydah-uib-build-packaging-and-ci-reality
+  path: .claude/skills/whydah-uib-build-packaging-and-ci-reality/SKILL.md
+  kind: skill
+  intent: "What does `mvn package` actually produce, and which of three disagreeing\
+    \ build-environment signals is real? Reconciles .travis.yml's zulu-8 matrix, CLAUDE.md's\
+    \ Java 11+ claim, and pom.xml's actual maven.compiler.release=21, and identifies which\
+    \ target/ artifact (shaded jar vs. appassembler vs. assembly zip) really ships."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [build, package, CI, Java version, target artifact, shaded jar, Jenkins]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.build-packaging"]
+  content_hash:
+    algorithm: sha256
+    value: "2e20d8853c3bfc68a7f9182b2121a349f4eb018312960c0948ce1e80a6a78532"
+
+- id: whydah-uib-constretto-config-tags
+  path: .claude/skills/whydah-uib-constretto-config-tags/SKILL.md
+  kind: skill
+  intent: "How does Constretto resolve @DEV./@CI./@IDE. tag-prefixed property overrides,\
+    \ and why is the DEFCON property unused by UIB's own code? Covers CONSTRETTO_TAGS\
+    \ activation, the dot-vs-underscore override-filename trap, and the fixed properties/override\
+    \ load order."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [Constretto, CONSTRETTO_TAGS, config override, properties, DEFCON]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.constretto-config"]
+  content_hash:
+    algorithm: sha256
+    value: "d1743272225d3dde81f9dd9f2c7c61431fc72c38d7be0423406440b2f3441cd8"
+
+- id: whydah-uib-flyway-multi-dialect-migrations
+  path: .claude/skills/whydah-uib-flyway-multi-dialect-migrations/SKILL.md
+  kind: skill
+  intent: "How do I add a Flyway migration that actually applies across UIB's four parallel\
+    \ dialect directories (hsqldb/mariadb/mysql/postgresql)? Covers DatabaseMigrationHelper's\
+    \ driver-name dialect selection and the SQL-Server pre-initialized carve-out."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [Flyway, migration, hsqldb, mariadb, mysql, postgresql, schema change]
+  depends_on: [user-store]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Edit, Write, Grep]
+    paths: ["src/main/resources/db/migration/**"]
+    capabilities: ["whydah-uib.flyway-migrations"]
+  content_hash:
+    algorithm: sha256
+    value: "0c70bb3719d8075fc4ce2b072d749fb60c9ded285bf27b1422f93c1b8af065b4"
+
+- id: whydah-uib-knowledge-yaml-maintenance
+  path: .claude/skills/whydah-uib-knowledge-yaml-maintenance/SKILL.md
+  kind: skill
+  intent: "How is this repo's own knowledge.yaml KCP manifest kept correct and re-signed?\
+    \ Covers the units, the ed25519 auto-signing GitHub Action on push to main/master,\
+    \ and the known drift between the manifest's version/updated fields and pom.xml."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [knowledge.yaml, KCP manifest, knowledge.yaml.sig, manifest drift, re-sign]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Edit, Bash]
+    paths: ["knowledge.yaml", "knowledge.yaml.sig"]
+    capabilities: ["whydah-uib.knowledge-yaml-maintenance"]
+  content_hash:
+    algorithm: sha256
+    value: "7b5103dfdb34a85ccc0533f0874998d103715b079b87ad6f4172c1b3ec1ddde7"
+
+- id: whydah-uib-ops-deployment-scripts
+  path: .claude/skills/whydah-uib-ops-deployment-scripts/SKILL.md
+  kind: skill
+  intent: "Which scripts/ files are the live Cantara ops convention versus the dead scripts/legacy/\
+    \ ones? Maps scripts/CRON's live jobs against the rest, including a real bug (a missing\
+    \ scripts/kill-service.sh)."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [ops, deployment, scripts, CRON, start-service, legacy script]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.ops-deployment"]
+  content_hash:
+    algorithm: sha256
+    value: "d9f02086674e9b1d01df53543b06be49af4ee0229bfc0881c1da78c5ec1aa6c7"
+
+- id: whydah-uib-readme-vs-actual-architecture
+  path: .claude/skills/whydah-uib-readme-vs-actual-architecture/SKILL.md
+  kind: skill
+  intent: "Why does README.md's Installation section describe an embedded-LDAP setup\
+    \ when UIB's real identity store is RDBMS (Flyway-migrated) plus Lucene search? Confirms\
+    \ zero ldap.* code paths and zero LDAP dependency, so that section should not be followed\
+    \ literally."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  depends_on: [user-store]
+  triggers: [README, LDAP, RDBMS, Lucene, installation, stale docs]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.readme-architecture"]
+  content_hash:
+    algorithm: sha256
+    value: "efc1bb26d1611ca4e9c902d235690bf2390c9bc2d1ad8d6f7cf1a3b31c7455d0"
+
+- id: whydah-uib-rest-endpoint-duplication-traps
+  path: .claude/skills/whydah-uib-rest-endpoint-duplication-traps/SKILL.md
+  kind: skill
+  intent: "Which near-duplicate REST endpoints in UIB's resource layer differ in auth,\
+    \ masking, or key type despite looking redundant? Covers PasswordResource vs. PasswordResource2\
+    \ and the three ApplicationsResource \"find\" endpoints."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  depends_on: [user-resource]
+  triggers: [PasswordResource, PasswordResource2, duplicate endpoint, ApplicationsResource,
+    twin endpoint]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.endpoint-duplication"]
+  content_hash:
+    algorithm: sha256
+    value: "b762e77d623827e5c239e1654df3e571e5883a31a9fc63932595c8e8ff7c0547"
+
+- id: whydah-uib-security-filter-endpoint-onboarding
+  path: .claude/skills/whydah-uib-security-filter-endpoint-onboarding/SKILL.md
+  kind: skill
+  intent: "How do I wire a new REST endpoint through SecurityFilter without a silent\
+    \ 401/403 or a silent auth bypass? Procedure for matching a new path's auth requirement\
+    \ against SecurityFilter's URL-shape-based rules and patternsWithoutUserTokenId."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  depends_on: [security]
+  triggers: [SecurityFilter, new endpoint, 401, 403, patternsWithoutUserTokenId, onboarding
+      endpoint]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Edit, Grep]
+    paths: ["src/main/java/net/whydah/identity/security/**", "src/main/java/net/whydah/identity/user/resource/**"]
+    capabilities: ["whydah-uib.security-filter-onboarding"]
+  content_hash:
+    algorithm: sha256
+    value: "4929ff0e60657b2c479e7235619181310de40b588c704bba0a651edf263f1096"
+
+- id: whydah-uib-seed-data-bootstrap-formats
+  path: .claude/skills/whydah-uib-seed-data-bootstrap-formats/SKILL.md
+  kind: skill
+  intent: "Why do users/organizations/rolemappings import as naive CSV but applications\
+    \ import as JSON, and why are prodInitData/ and testdata/ not mirrored? Covers IamDataImporter's\
+    \ per-entity parsing and the import.*source config keys."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [seed data, bootstrap, IamDataImporter, prodInitData, testdata, import.enabled]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.seed-data"]
+  content_hash:
+    algorithm: sha256
+    value: "00a884744db3559517c8c9bdd7cbfc898072f3f24d0a9c2f4c27d9fad78b1509"
+
+- id: whydah-uib-self-signup-flow
+  path: .claude/skills/whydah-uib-self-signup-flow/SKILL.md
+  kind: skill
+  intent: "How does the unauthenticated self-signup endpoint (POST /{applicationTokenId}/signup/user)\
+    \ differ from admin-created users? Covers UserSignupEndpoint/UserSignupService, the\
+    \ trusted caller-supplied roleList, and failures swallowed into a 200 OK."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  depends_on: [user-store]
+  triggers: [self-signup, UserSignupEndpoint, signup/user, roleList, signup failure]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.self-signup"]
+  content_hash:
+    algorithm: sha256
+    value: "429222ecc1a2b7b8e45619b0239186045a16cc2285e99d1579a8c348d87ee797"
+
+- id: whydah-uib-sts-dependency-boundary
+  path: .claude/skills/whydah-uib-sts-dependency-boundary/SKILL.md
+  kind: skill
+  intent: "What happens to UIB's own auth checks when its outbound call to STS fails\
+    \ or times out? Covers SecurityTokenServiceClient as the one outbound client, SecurityFilter's\
+    \ fail-open catch-all, and hystrix-core as a dead pom.xml dependency."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  depends_on: [security]
+  triggers: [STS dependency, SecurityTokenServiceClient, fail open, outbound call, hystrix]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.sts-boundary"]
+  content_hash:
+    algorithm: sha256
+    value: "4bfcab5cca8926217134a136393ea969337a957e789663c1146fc9a85d7216bd"
+
+- id: whydah-uib-test-infrastructure-conventions
+  path: .claude/skills/whydah-uib-test-infrastructure-conventions/SKILL.md
+  kind: skill
+  intent: "How does UIB's embedded Jetty+HSQLDB integration-test harness actually boot,\
+    \ and when does a new test belong in SecurityFilterTest vs. SecurityFilter2Test? Covers\
+    \ the per-class Main(port).startJetty()/stop() pattern, rest-assured conventions, and\
+    \ the mockito-extensions mock-maker-subclass plugin file."
+  scope: project
+  audience: [agent, operator]
+  validated: "2026-12-11"
+  triggers: [integration test, Jetty HSQLDB, rest-assured, mockito mock-maker, SecurityFilterTest]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    capabilities: ["whydah-uib.test-infrastructure"]
+  content_hash:
+    algorithm: sha256
+    value: "3e6770f1a7c6f441ae691a28c4ede816199db9e64857da7f54e2bb60df8c7605"
+
 relationships:
 - from: user-resource
   to: user-store
