@@ -79,6 +79,8 @@ roledb.jdbc.url=jdbc:hsqldb:file:target/bootstrapdata/hsqldb/roles
 roledb.jdbc.user=sa
 roledb.jdbc.password=
 
+# DELETES all users, roles and the search index at every start, then imports the files below.
+# Default false; use true only for the first start of an empty installation.
 import.enabled=true
 import.usersource=testdata/users.csv
 import.rolemappingsource=testdata/rolemappings.csv
