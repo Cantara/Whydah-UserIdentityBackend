@@ -80,8 +80,9 @@ roledb.jdbc.user=sa
 roledb.jdbc.password=
 
 # DELETES all users, roles and the search index at every start, then imports the files below.
-# Default false; use true only for the first start of an empty installation.
-import.enabled=true
+# Default false. For the first start of an empty installation, set it to true once,
+# then set it back to false before the next restart.
+import.enabled=false
 import.usersource=testdata/users.csv
 import.rolemappingsource=testdata/rolemappings.csv
 import.applicationssource=testdata/applications.csv
